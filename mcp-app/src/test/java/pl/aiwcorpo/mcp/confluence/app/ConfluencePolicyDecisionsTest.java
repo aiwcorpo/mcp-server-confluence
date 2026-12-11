@@ -53,6 +53,25 @@ class ConfluencePolicyDecisionsTest {
     }
 
     @Test
+    void anAgentIsDecidedOnlyFromAnAgentClientAndAPolicyCanForbidAgents() {
+        Caller agent = Caller.of("3b0f6c52-8f3e-4f0e-b6a2-5d5a1f0e9c11", "service-account-agent-reports", List.of(READ), "agent-reports")
+                .withPrincipalType("agent");
+        Caller agentFromHumanClient = Caller.of("3b0f6c52-8f3e-4f0e-b6a2-5d5a1f0e9c11", "service-account-agent-reports", List.of(READ), "claude-code")
+                .withPrincipalType("agent");
+        ResolvedResource resource = page("501", "ENG", List.of());
+        policies.assertDenied(agent, "read", resource);
+
+        policies.allowedAgentClients("agent-reports");
+        policies.assertAllowed(agent, "read", resource);
+        assertThat(policies.decide(agentFromHumanClient, "read", resource).errors()).anyMatch(error -> error.contains("not allowed by the policy data"));
+
+        PolicyDecisions noAgents = policies.override("override-no-agents",
+                "forbid (principal, action == Confluence::Action::\"read\", resource) when { context has principalType && context.principalType == \"agent\" };");
+        assertThat(noAgents.decide(agent, "read", resource).determiningPolicies()).containsExactly("override-no-agents");
+        noAgents.assertAllowed(PolicyDecisions.caller(READ), "read", resource);
+    }
+
+    @Test
     void aReaderReadsPagesAndSpacesWithoutAnyScope() {
         policies.assertAllowed(PolicyDecisions.caller(READ), "read", page("501", "ENG", List.of()));
         policies.assertAllowed(PolicyDecisions.caller(READ), "read", page("77", "OPS", List.of("70")));

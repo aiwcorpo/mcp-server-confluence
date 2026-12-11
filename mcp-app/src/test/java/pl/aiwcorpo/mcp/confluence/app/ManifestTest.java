@@ -109,6 +109,17 @@ class ManifestTest extends ServerTestSupport {
     }
 
     @Test
+    void theManifestSaysItWasBuiltOnContracts9SoTheGatewayEmitsTheNewClaims() throws Exception {
+        JsonNode manifest = manifest();
+
+        assertThat(manifest.path("contractsVersion").asString()).isEqualTo("9.0.0");
+        assertThat(JSON.readTree(ManifestExport.manifest()).path("contractsVersion").asString()).as("the file registered at the gateway").isEqualTo("9.0.0");
+        assertThat(manifest.has("prompts")).as("a server has no prompts until the starter wraps them").isFalse();
+        assertThat(manifest.has("resources")).isFalse();
+        assertThat(manifest.has("resourceTemplates")).isFalse();
+    }
+
+    @Test
     void theBuildManifestHasTheToolsTheServerPublishes() throws Exception {
         JsonNode exported = JSON.readTree(ManifestExport.manifest());
         JsonNode served = manifest();

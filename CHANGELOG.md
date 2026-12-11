@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+Version 3.0.0. Needs gateway 3.0.0 and `mcp-platform-starter` 5.1.0 (which brings `mcp-contracts` 9.0.0; the Spring Boot parent stays at 4.1.0).
+Upgrade order: the gateway first, then this server.
+
+- Built on `mcp-platform-starter` 5.1.0 (was 4.1.0). No tool, policy or setting changed: the definition hashes and the policies hash of the manifest are the
+  same as in 2.0.1, so no tool and no policy goes back to approval. The manifest gains `contractsVersion: "9.0.0"`, which is what makes the gateway send
+  `resource`, `pty`, `act` and `allowedAgentClients` to the server.
+- The server serves tools only: `resources/*`, `prompts/*`, `completion/*` and `logging/*` are answered with -32601, and the declaration at `initialize` lists
+  tools and nothing else.
+- Agents and delegated calls: a call with `pty` is judged against `allowedAgentClients` of the policy data, a human against `allowedClients`; until the
+  administrator lists an agent client at the gateway, every agent call is refused with `access_denied`. Policies can read `context.principalType`.
+- Operators: no environment variable is added, renamed or removed, and the `deploy/` files of 2.0.1 work as they are. Optional: `MCP_OTLP_ENDPOINT` turns on
+  OpenTelemetry tracing (off by default).
+- Tests: `ToolsOnlyAndAgentsTest` (the declaration, -32601, agent and delegated calls, the audit event, contradicting `pty` and `act` claims), the contracts
+  version in `ManifestTest` and an agent case in the policy decision test.
+
 ## 2.0.1 - 2026-11-19
 
 Maintenance release: built on `mcp-platform-starter` 4.1.0 and `mcp-contracts` 7.2.0, with newer Tomcat, Jackson, Spring, Netty and Log4j.

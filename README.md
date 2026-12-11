@@ -71,6 +71,13 @@ Required, in `deploy/mcp-confluence.env`:
 `MCP_ACCEPTED_CREDENTIAL_TYPES` is preset to `user-secret`. Optional settings (own certificate, Redis for several instances,
 trust store for a Confluence with a company CA) are commented in the same file.
 
+## Tools only
+
+The server serves tools. It does not declare resources, prompts, completions or logging, and answers `resources/*`, `prompts/*`,
+`completion/*` and `logging/*` with -32601. The manifest says `contractsVersion: "9.0.0"`. A call from an agent (the token carries `pty`) is let in
+only from a client that the administrator lists in `allowedAgentClients` at the gateway (a human call is judged against `allowedClients`); the Cedar
+policies of this server see `context.principalType` (`user`, `agent`, `delegated`) and can forbid agents.
+
 ## Build
 
 ```bash
